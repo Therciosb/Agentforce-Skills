@@ -19,7 +19,7 @@ private class Agent_Skill_Test_Runner_Test {
         }
         insert repo;
 
-        Agent_Skill_Binding__c binding = new Agent_Skill_Binding__c(Name = 'Runner', Agent_Developer_Name__c = AGENT, Subagent__c = 'skill_host', Status__c = 'Active', Locale__c = 'en-US');
+        Agent_Skill_Binding__c binding = new Agent_Skill_Binding__c(Name = 'Runner', Agent_Developer_Name__c = AGENT, Subagent__c = 'generic_handler', Status__c = 'Active', Locale__c = 'en-US');
         insert binding;
         insert new List<Agent_Skill_Binding_Item__c>{
             new Agent_Skill_Binding_Item__c(Binding__c = binding.Id, Skill_Name__c = 'role-runner', Mode__c = 'Always', Order__c = 1),
@@ -87,7 +87,7 @@ private class Agent_Skill_Test_Runner_Test {
 
     @IsTest
     static void longRunIdIsTruncated() {
-        String runId = AGENT + '-skill_host-' + Datetime.now().getTime();
+        String runId = AGENT + '-generic_handler-' + Datetime.now().getTime();
         Agent_Skill_Test_Runner.CaseResult r = runAsAuthor('{"skills": ["skill-orders"], "reason": "Order question."}', runId);
 
         Assert.isTrue(r.passed, String.valueOf(r));
@@ -108,7 +108,7 @@ private class Agent_Skill_Test_Runner_Test {
         Integer otherCases;
         System.runAs(author()) {
             faqCases = Agent_Skill_Test_Runner.listCases(AGENT, 'faq_host').size();
-            otherCases = Agent_Skill_Test_Runner.listCases(AGENT, 'skill_host').size();
+            otherCases = Agent_Skill_Test_Runner.listCases(AGENT, 'generic_handler').size();
         }
 
         Assert.isFalse(r.passed, 'skill-orders is not wired to faq_host');
@@ -147,7 +147,7 @@ private class Agent_Skill_Test_Runner_Test {
 
         Assert.isTrue(yaml.contains('subjectName: ' + AGENT));
         Assert.isTrue(yaml.contains('utterance: "Where is my \\"order\\" 123?"'), yaml);
-        Assert.isTrue(yaml.contains('expectedTopic: skill_host'), 'Uses the subagent of the agent binding');
+        Assert.isTrue(yaml.contains('expectedTopic: generic_handler'), 'Uses the subagent of the agent binding');
         Assert.isTrue(yaml.contains('      - get_order_status'));
         Assert.isTrue(yaml.contains('expectedOutcome: "Agent reports the order status."'), yaml);
         Assert.areEqual(1, caseCount);

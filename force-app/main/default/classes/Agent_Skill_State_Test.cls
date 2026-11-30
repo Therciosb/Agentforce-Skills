@@ -144,7 +144,7 @@ private class Agent_Skill_State_Test {
         Assert.areEqual('skill-product-information-qa', run(AGENT, 'billing', '').activeSkills, 'Falls back to the agent-level binding');
         Assert.areEqual('skill-product-information-qa', run(AGENT, '').activeSkills, 'No subagent uses the agent-level binding');
 
-        agentLevel.Subagent__c = 'skill_host';
+        agentLevel.Subagent__c = 'generic_handler';
         update agentLevel;
         Agent_Skill_State.Response missing = run(AGENT, 'billing', '');
         Assert.areEqual('', missing.activeSkills);

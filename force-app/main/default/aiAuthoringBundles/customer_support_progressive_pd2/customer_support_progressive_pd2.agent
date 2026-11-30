@@ -2,8 +2,8 @@
 # Customer Support Progressive Disclosure Agent
 # -----------------------------------------------------------------------------
 # Architecture
-# - start_agent (agent_router): hands off to skill_host on every turn.
-# - skill_host (subagent): one host whose behavior comes from the active skills.
+# - start_agent (agent_router): hands off to generic_handler on every turn.
+# - generic_handler (subagent): one host whose behavior comes from the active skills.
 #   - Agent_Skill_State resolves this agent's skill wiring (by agent_name) and
 #     returns skill_state: the skill menu, active skills, composed instructions
 #     (always-on role/core skills + active skills), and loader warnings.
@@ -75,15 +75,15 @@ variables:
     memory_style: mutable string = ""
 
 start_agent agent_router:
-    description: "Hand off to the skill host."
+    description: "Hand off to the generic handler."
 
     reasoning:
         instructions: ->
-            transition to @subagent.skill_host
+            transition to @subagent.generic_handler
 
 
-subagent skill_host:
-    label: "Skill Host"
+subagent generic_handler:
+    label: "Generic Handler"
     description: "Single host subagent. Behavior and tool use are driven by the active skills."
 
     actions:
@@ -183,6 +183,9 @@ subagent skill_host:
             inputs:
                 user_id: string
                     description: "User/contact identifier."
+            outputs:
+                history_summary: string
+                    description: "Summary of the customer's recent support cases."
             target: "apex://FetchSupportHistory"
         track_shipment:
             description: "Track a shipment by carrier and tracking number."
@@ -204,6 +207,13 @@ subagent skill_host:
             inputs:
                 user_id: string
                     description: "User/contact identifier."
+            outputs:
+                account_name: string
+                    description: "Customer account name."
+                account_tier: string
+                    description: "Customer support tier."
+                contact_email: string
+                    description: "Customer contact email."
             target: "apex://FetchAccountData"
         get_product_info:
             description: "Look up product specifications, price, and availability."
@@ -213,11 +223,8 @@ subagent skill_host:
             outputs:
                 in_stock: boolean
                     description: "Whether the product is in stock."
-                price: object
-                    description: "Product price."
-                    complex_data_type_name: "lightning__currencyType"
                 product_details: string
-                    description: "Product specification details."
+                    description: "Product specification details and price."
             target: "apex://GetProductInfo"
         send_verification_email:
             description: "Send a one-time verification code to the customer."
@@ -251,7 +258,7 @@ subagent skill_host:
             if @variables.requested_skills != @variables.skill_state.active_skills:
                 run @actions.load_skill_state
                     with agentName=@variables.agent_name
-                    with subagentName="skill_host"
+                    with subagentName="generic_handler"
                     with requestedSkills=@variables.requested_skills
                     set @variables.skill_state=@outputs.skillState
                     set @variables.requested_skills=@outputs.activeSkills

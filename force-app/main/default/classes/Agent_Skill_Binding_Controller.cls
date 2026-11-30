@@ -1,7 +1,7 @@
 public with sharing class Agent_Skill_Binding_Controller {
     private static final Set<String> MODES = new Set<String>{ 'Always', 'Selectable', 'Default' };
     private static final Set<String> WIREABLE_TYPES = new Set<String>{ 'Role', 'Core_Skill', 'Skill' };
-    private static final String DEFAULT_SUBAGENT = 'skill_host';
+    private static final String DEFAULT_SUBAGENT = 'generic_handler';
     // Published subagent (plugin) developer names end with the 15-character planner Id.
     private static final Pattern PLUGIN_SUFFIX = Pattern.compile('^(.+)_[A-Za-z0-9]{15}$');
 

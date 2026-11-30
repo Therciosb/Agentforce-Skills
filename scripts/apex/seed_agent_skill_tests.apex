@@ -4,7 +4,7 @@
 // Testing Center sessions are anonymous, so those tools are never available there.
 
 String agentName = 'customer_support_progressive_pd2';
-String subagentName = 'skill_host';
+String subagentName = 'generic_handler';
 // name, utterance, expected skills, expected tools, expected outcome
 List<List<String>> rows = new List<List<String>>{
     new List<String>{ 'Product price', 'What is the price of the Widget X?', 'skill-product-information-qa', 'get_product_info',

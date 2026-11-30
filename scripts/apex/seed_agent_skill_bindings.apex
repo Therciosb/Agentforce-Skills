@@ -8,7 +8,7 @@ Map<String, String> labels = new Map<String, String>{
 
 // Subagent block in each agent's script that loads skills.
 Map<String, String> subagents = new Map<String, String>{
-    'customer_support_progressive_pd2' => 'skill_host'
+    'customer_support_progressive_pd2' => 'generic_handler'
 };
 
 List<List<String>> supportItems = new List<List<String>>{
