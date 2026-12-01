@@ -81,7 +81,7 @@ public with sharing class Agent_Skill_Builder {
             new ConnectApi.EinsteinPromptTemplateGenerationsInput();
         // Keys MUST use the template's input reference-name prefix ("Input:<apiName>").
         // Bare apiName keys ("skillType") fail with INVALID_INPUT: "Required input is
-        // missing for parameter Input:skillType." (verified against myDevOrg).
+        // missing for parameter Input:skillType."
         Map<String, ConnectApi.WrappedValue> params = new Map<String, ConnectApi.WrappedValue>();
         params.put('Input:intent', wrap(intent));
         params.put('Input:skillType', wrap(skillType));
@@ -104,8 +104,7 @@ public with sharing class Agent_Skill_Builder {
         input.isPreview = false;
         // Required: the backend uses applicationName to resolve the generation context.
         // Without it, generateMessagesForPromptTemplate fails with the opaque
-        // "Failed to generate Einstein LLM generations response" for ALL templates
-        // (verified against myDevOrg; matches the working Agentforce-SelfImproving pattern).
+        // "Failed to generate Einstein LLM generations response" for ALL templates.
         input.additionalConfig = new ConnectApi.EinsteinLlmAdditionalConfigInput();
         input.additionalConfig.applicationName = 'PromptTemplateGenerationsInvocable';
 

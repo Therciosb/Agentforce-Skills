@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this project is
 
-A reusable **Agent Skills framework** for Agentforce. Agent instructions (roles, core skills, skills, workflows) live as `Agent_Skills_Repo__c` records in the CRM rather than hardcoded in agent bundles. At runtime, Apex invocable actions load the relevant records, recursively expand their references, and compose prompt-ready text that agents inject into topic reasoning. Editing instructions is a data change, not a redeploy.
+A reusable **Agent Skills 2.0 Framework** for Agentforce. Agent instructions (roles, core skills, skills, workflows) live as `Agent_Skills_Repo__c` records in the CRM rather than hardcoded in agent bundles. At runtime, Apex invocable actions load the relevant records, recursively expand their references, and compose prompt-ready text that agents inject into topic reasoning. Editing instructions is a data change, not a redeploy.
 
 This is a Salesforce SFDX project (`force-app/main/default`, API 66.0, no namespace). It is fully standalone — it does **not** depend on any LTM-Agentforce project, even though one demo agent optionally integrates Long-Term Memory.
 

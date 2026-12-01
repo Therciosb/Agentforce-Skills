@@ -1,6 +1,6 @@
-# Agent Skills Admin App Setup
+# Agent Skills 2.0 Admin App Setup
 
-Setup and troubleshooting checklist for the **Agent Skills Admin** Lightning app (`Agent_Skills_Admin`) and agent runtime permissions.
+Setup and troubleshooting checklist for the **Agent Skills 2.0 Admin** Lightning app (`Agent_Skills_Admin`) and agent runtime permissions.
 
 ## 1. Permission Sets
 

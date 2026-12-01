@@ -7,7 +7,7 @@
         <name>skill_load_test</name>
     </botMlDomain>
     <botSource>None</botSource>
-    <botUser>ltm_agent@00dky00000gxhj51777765750.ext</botUser>
+    <botUser>agent_user@your-org.ext</botUser>
     <description>Minimal agent to isolate Agent_Skill_Loader and Agent_Skill_PromptComposer behavior.</description>
     <label>Skill Load Test</label>
     <logPrivateConversationData>false</logPrivateConversationData>

@@ -28,24 +28,23 @@ config:
     developer_name: "customer_support_skill_demo"
     agent_type: "AgentforceServiceAgent"
     agent_label: "Customer Support Skill Demo"
-    default_agent_user: "ltm_agent@00dky00000gxhj51777765750.ext"
-    description: "Demonstrates Agent Skills framework with per-turn checkpoint memory and deterministic instruction composition."
+    # Replace with your org's Agentforce bot user username before publishing
+    default_agent_user: "agent_user@your-org.ext"
+    description: "Demonstrates Agent Skills 2.0 Framework with per-turn checkpoint memory and deterministic instruction composition."
 
 
 
 # -----------------------------------------------------------------------------
-# Test ContactIds (configure MessagingEndUser.ContactId to one of these)
+# Demo contacts (seeded via scripts/apex/seed_agent_skills.apex)
 # -----------------------------------------------------------------------------
-# 003KY00000KNAGpYAP  Alexander Reed   - Product Q&A: iPhone 16 vs Galaxy S25 comparison, pending purchase decision
-# 003KY00000KNAGqYAP  Beverly Chen     - Troubleshooting: Wi-Fi modem issues, unresolved, escalation pending
-# 003KY00000KNAGrYAP  Charles Davies   - Case management: Case #7821 screen flickering, status In Progress
-# 003KY00000KNAGzYAP  Sarah Mitchell  - No prior context (fresh session)
-# 003KY00000JwOOyYAN  Teddy Pascow    - No prior context (fresh session)
+# Alexander Reed   - Product Q&A: iPhone 16 vs Galaxy S25 comparison, pending purchase decision
+# Beverly Chen     - Troubleshooting: Wi-Fi modem issues, unresolved, escalation pending
+# Charles Davies   - Case management: Case #7821 screen flickering, status In Progress
 # -----------------------------------------------------------------------------
 
 
 variables:
-    ContactId: mutable string = "003KY00000KNAGqYAP"
+    ContactId: mutable string = ""
     EndUserId: linked string
         source: @MessagingSession.MessagingEndUserId
     RoutableId: linked string

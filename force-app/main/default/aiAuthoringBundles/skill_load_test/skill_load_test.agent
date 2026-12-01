@@ -20,7 +20,8 @@ config:
     developer_name: "skill_load_test"
     agent_type: "AgentforceServiceAgent"
     agent_label: "Skill Load Test"
-    default_agent_user: "ltm_agent@00dky00000gxhj51777765750.ext"
+    # Replace with your org's Agentforce bot user username before publishing
+    default_agent_user: "agent_user@your-org.ext"
     description: "Minimal agent to isolate Agent_Skill_Loader and Agent_Skill_PromptComposer behavior."
 
 

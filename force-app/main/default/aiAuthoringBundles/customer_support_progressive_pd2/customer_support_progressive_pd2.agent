@@ -18,14 +18,14 @@
 # Apex actions write the objects. Defaults must include any fields read in if
 # conditions (reading a missing field makes the whole if evaluate false).
 #
-# Test contacts (myDevOrg) with Agent_Context__c memory. In messaging sessions
-# ContactId is filled from MessagingContactId (@MessagingEndUser.ContactId).
-# For preview, set ContactId in Builder's variables panel, or from the CLI:
+# Demo contacts with Agent_Context__c memory (seeded via scripts/apex/seed_agent_skills.apex).
+# In messaging sessions ContactId is filled from MessagingContactId (@MessagingEndUser.ContactId).
+# For Builder preview, select a seeded Contact in MessagingContactId (lookup), or from the CLI:
 #   sf agent preview start --authoring-bundle customer_support_progressive_pd2 \
 #     --use-live-actions --context-variables 'ContactId=<Contact Id>'
-# - Alexander Reed   003KY00000KNAGpYAP  iPhone 16 Pro vs Galaxy S25 Ultra comparison
-# - Charles Davies   003KY00000KNAGrYAP  open case #7821, iPhone screen flicker
-# - Sofia Rodriguez  003KY00000JwOLsYAN  order lookups, pending Galaxy S25 decision
+# - Alexander Reed   iPhone 16 Pro vs Galaxy S25 Ultra comparison
+# - Beverly Chen     Wi-Fi modem troubleshooting, pending escalation
+# - Charles Davies   open case #7821, iPhone screen flicker
 # -----------------------------------------------------------------------------
 
 
@@ -50,7 +50,8 @@ config:
 
 
 access:
-    default_agent_user: "ltm_agent@00dky00000gxhj51777765750.ext"
+    # Replace with your org's Agentforce bot user username before publishing
+    default_agent_user: "agent_user@your-org.ext"
 
 
 variables:

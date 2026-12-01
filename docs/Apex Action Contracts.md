@@ -1,6 +1,6 @@
 # Apex Action Contracts
 
-Invocable Apex actions and catalog lookup rules for the Agent Skills framework.
+Invocable Apex actions and catalog lookup rules for the Agent Skills 2.0 Framework.
 
 ---
 

@@ -1,12 +1,12 @@
-# Agent Skills Framework — Documentation
+# Agent Skills 2.0 Framework — Documentation
 
-Documentation for the reusable **Agent Skills framework** for Agentforce, its Agent Script patterns, optional integrations, and executive/architect overview presentation.
+Documentation for the reusable **Agent Skills 2.0 Framework** for Agentforce, its Agent Script patterns, optional integrations, and executive/architect overview presentation.
 
 ## Presentation
 
 | Document | Audience | Description |
 |---|---|---|
-| [Agent Skills Framework Presentation](agent-skills-framework-presentation.html) | Architects, engineering leads, stakeholders | Self-contained interactive 12-slide HTML deck covering progressive disclosure with the Customer Support agent (`customer_support_progressive_pd2` / `generic_handler`), runtime mechanics, and multi-agent enterprise value |
+| [Agent Skills 2.0 Framework Presentation](agent-skills-framework-presentation.html) | Architects, engineering leads, stakeholders | Self-contained interactive 12-slide HTML deck covering progressive disclosure with the Customer Support agent (`customer_support_progressive_pd2` / `generic_handler`), runtime mechanics, and multi-agent enterprise value |
 
 ## Framework Documentation
 
@@ -27,7 +27,7 @@ Documentation for the reusable **Agent Skills framework** for Agentforce, its Ag
 
 | Document | Description |
 |---|---|
-| [LTM Integration Mapping](LTM%20Integration%20Mapping.md) | Optional persistent memory: `Agent_Context__c` schema, `LoadAgentMemory` / `Save_Agent_ContextObject` contracts, and deterministic `after_reasoning` checkpoint pattern. **No dependency on LTM-Agentforce.** |
+| [LTM Integration Mapping](LTM%20Integration%20Mapping.md) | Optional persistent memory: `Agent_Context__c` schema, `LoadAgentMemory` / `SaveAgentContext` contracts, and the single `memory_state` object pattern. **No dependency on LTM-Agentforce.** |
 | [LWC in Agent Responses Guide](LWC-in-Agent-Responses-Guide.md) | Step-by-step guide to render agent action output with custom LWC and Custom Lightning Types |
 | [Generic Render Action Implementation Plan](Generic-Render-Action-Implementation-Plan.md) | Generic Apex action (`GenericRenderAction`) + `genericDataRenderer` LWC + `core-skill-render-data-format` |
 | [Render Data LWC Troubleshooting](Render-Data-LWC-Troubleshooting.md) | Troubleshooting checklist for `Render_Data` / `genericDataRenderer` LWC output |

@@ -3,7 +3,7 @@
     <apiVersion>66.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Agent Skill Wiring</masterLabel>
-    <description>Wire Agent Skills to agents (Agent_Skill_Binding__c), preview the composed skill state, and copy the Agent Script snippet.</description>
+    <description>Wire Agent Skills 2.0 records to agents (Agent_Skill_Binding__c), preview the composed skill state, and copy the Agent Script snippet.</description>
     <targets>
         <target>lightning__AppPage</target>
     </targets>

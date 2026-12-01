@@ -5,7 +5,7 @@ const OBJECT_API_NAME = 'Agent_Skills_Repo__c';
 const LIST_VIEW_NAME = 'All';
 
 export default class AgentSkillsUtilityBar extends NavigationMixin(LightningElement) {
-    @api label = 'Agent Skills';
+    @api label = 'Agent Skills 2.0';
     handleMenuSelect(event) {
         const value = event.detail.value;
         switch (value) {

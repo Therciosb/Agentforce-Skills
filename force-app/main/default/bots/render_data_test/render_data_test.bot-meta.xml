@@ -7,7 +7,7 @@
         <name>render_data_test</name>
     </botMlDomain>
     <botSource>None</botSource>
-    <botUser>ltm_agent@00dky00000gxhj51777765750.ext</botUser>
+    <botUser>agent_user@your-org.ext</botUser>
     <description>Minimal agent to test render_data action and LWC rendering (table, card, list, key-value).</description>
     <label>Render Data Test</label>
     <logPrivateConversationData>false</logPrivateConversationData>

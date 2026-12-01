@@ -14,13 +14,13 @@
         <logoVersion>1</logoVersion>
         <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
     </brand>
-    <description>Administration app for Agent Skills roles, skills, and workflows.</description>
+    <description>Administration app for the Agent Skills 2.0 Framework (roles, skills, workflows, bindings, and tests).</description>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <isNavTabPersistenceDisabled>true</isNavTabPersistenceDisabled>
     <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
-    <label>Agent Skills Admin</label>
+    <label>Agent Skills 2.0 Admin</label>
     <navType>Standard</navType>
     <profileActionOverrides>
         <actionName>View</actionName>

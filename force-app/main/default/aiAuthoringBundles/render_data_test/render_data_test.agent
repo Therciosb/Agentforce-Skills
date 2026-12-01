@@ -22,7 +22,8 @@ config:
     developer_name: "render_data_test"
     agent_type: "AgentforceServiceAgent"
     agent_label: "Render Data Test"
-    default_agent_user: "ltm_agent@00dky00000gxhj51777765750.ext"
+    # Replace with your org's Agentforce bot user username before publishing
+    default_agent_user: "agent_user@your-org.ext"
     description: "Minimal agent to test render_data action and LWC rendering (table, card, list, key-value)."
 
 

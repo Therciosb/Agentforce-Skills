@@ -1,6 +1,6 @@
 # LTM Integration Mapping
 
-This document describes the optional Long-Term Memory (LTM) integration for agents that need persistent context across sessions. The Agent Skills framework **does not depend on any external LTM project**. You can implement the contracts below in your org, or use any compatible solution.
+This document describes the optional Long-Term Memory (LTM) integration for agents that need persistent context across sessions. The Agent Skills 2.0 Framework **does not depend on any external LTM project**. You can implement the contracts below in your org, or use any compatible solution.
 
 ## Memory Object
 

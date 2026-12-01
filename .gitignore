@@ -2,6 +2,7 @@
 .sfdx/
 .sf/
 .localdevserver/
+.claude/
 
 # LWC Jest coverage
 coverage/

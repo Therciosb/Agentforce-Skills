@@ -665,12 +665,40 @@ public with sharing class Agent_Skill_SeedService {
      * 3. Case management - active case for screen replacement, status pending
      */
     public static void seedAgentContextDemo() {
-        List<Id> contactIds = new List<Id>{
-            '003KY00000KNAGpYAP',  // Alexander Reed
-            '003KY00000KNAGqYAP',  // Beverly Chen
-            '003KY00000KNAGrYAP'   // Charles Davies
+        List<String> demoNames = new List<String>{
+            'Alexander Reed',
+            'Beverly Chen',
+            'Charles Davies'
         };
 
+        Map<String, Id> contactByName = new Map<String, Id>();
+        for (Contact c : [
+            SELECT Id, FirstName, LastName
+            FROM Contact
+            WHERE Name IN :demoNames
+        ]) {
+            String fullName = (String.isBlank(c.FirstName) ? '' : c.FirstName + ' ') + c.LastName;
+            contactByName.put(fullName.trim(), c.Id);
+        }
+
+        List<Contact> toCreate = new List<Contact>();
+        for (String fullName : demoNames) {
+            if (!contactByName.containsKey(fullName)) {
+                List<String> parts = fullName.split(' ', 2);
+                toCreate.add(new Contact(
+                    FirstName = parts[0],
+                    LastName = parts.size() > 1 ? parts[1] : parts[0]
+                ));
+            }
+        }
+        if (!toCreate.isEmpty()) {
+            insert toCreate;
+            for (Contact c : toCreate) {
+                contactByName.put((c.FirstName + ' ' + c.LastName).trim(), c.Id);
+            }
+        }
+
+        List<Id> contactIds = new List<Id>(contactByName.values());
         List<Agent_Context__c> existing = [
             SELECT Id FROM Agent_Context__c WHERE Contact__c IN :contactIds
         ];
@@ -681,7 +709,7 @@ public with sharing class Agent_Skill_SeedService {
         List<Agent_Context__c> contexts = new List<Agent_Context__c>{
             new Agent_Context__c(
                 Name = 'Alexander Reed - Agent Context',
-                Contact__c = '003KY00000KNAGpYAP',
+                Contact__c = contactByName.get('Alexander Reed'),
                 Last_Topic_Summary__c = 'Alexander asked about iPhone 16 vs Galaxy S25 specs. We compared Pro vs standard models, camera features, and battery life. He was interested in the Galaxy S25 Ultra camera system and iPhone 16 Pro display. We sent a comparison sheet. He said he would decide by end of week.',
                 Pending_Goal__c = 'Decide between iPhone 16 Pro and Galaxy S25 Ultra',
                 Unresolved_Issue__c = false,
@@ -690,7 +718,7 @@ public with sharing class Agent_Skill_SeedService {
             ),
             new Agent_Context__c(
                 Name = 'Beverly Chen - Agent Context',
-                Contact__c = '003KY00000KNAGqYAP',
+                Contact__c = contactByName.get('Beverly Chen'),
                 Last_Topic_Summary__c = 'Beverly reported Wi-Fi modem connectivity issues: intermittent drops, amber LED on 2.4GHz band. We performed power cycle, cable checks, and signal verification. Connection improved briefly but still drops during peak hours (9-11pm). Firmware is current. User prefers detailed step-by-step guidance.',
                 Pending_Goal__c = 'Escalate to human specialist for modem replacement or site survey',
                 Unresolved_Issue__c = true,
@@ -699,7 +727,7 @@ public with sharing class Agent_Skill_SeedService {
             ),
             new Agent_Context__c(
                 Name = 'Charles Davies - Agent Context',
-                Contact__c = '003KY00000KNAGrYAP',
+                Contact__c = contactByName.get('Charles Davies'),
                 Last_Topic_Summary__c = 'Charles created support case #7821 for iPhone 16 Pro screen flickering. We verified OTP, captured issue details (flicker in low brightness, started after iOS update), and opened case. Case status is In Progress - tech team reviewing. ETA for resolution: 24-48 hours. User prefers concise updates.',
                 Pending_Goal__c = 'Case status update and follow-up on resolution',
                 Unresolved_Issue__c = true,

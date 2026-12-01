@@ -1,6 +1,6 @@
-# Agent Skills Framework for FDE Engineers
+# Agent Skills 2.0 Framework for FDE Engineers
 
-A developer guide for building Agentforce agents using the **Agent Skills framework**. Intended for FDE engineers implementing agents in source control with Agent Script.
+A developer guide for building Agentforce agents using the **Agent Skills 2.0 Framework**. Intended for FDE engineers implementing agents in source control with Agent Script.
 
 ---
 
@@ -112,7 +112,7 @@ start_agent agent_router:
 2. **Progressive disclosure prompt**: Injects `{!@variables.skill_state.skill_menu}`, `{!@variables.skill_state.active_skills}`, and `{!@variables.skill_state.skill_instructions}`.
 3. **Same-turn skill switching**: Exposes `switch_skills: @utils.setVariables` (`with requested_skills=...`). When the model calls `switch_skills`, Agent Script re-resolves `reasoning.instructions` in the **same turn**, sees `requested_skills != skill_state.active_skills`, reloads `skill_state`, and unlocks the newly required tools.
 4. **Deterministic tool gating**: Every skill-owned tool has `available when @variables.skill_state.tools.<action> == True`.
-5. **Optional LTM**: Loads `Agent_Context__c` once per session (`context_loaded`), lets the model call `update_memory` (`@utils.setVariables` setting `memory_dirty=True`), and persists deterministically in `after_reasoning`.
+5. **Optional LTM**: Loads `Agent_Context__c` once per session into `memory_state` (`LoadAgentMemory`) and lets the model call `update_memory` (`SaveAgentContext`) to persist updates directly and refresh `memory_state`.
 
 Use the **Agent Script snippet** button in the Admin app's **Agents** tab to generate this scaffold for any agent/subagent (including `available when` lines for every tool in `Agent_Tools__c`).
 
@@ -149,7 +149,7 @@ For agents partitioned into multiple static topics without `Agent_Skill_Binding_
 
 ## Related Documentation
 
-- [Agent Skills Framework Presentation](agent-skills-framework-presentation.html) — Executive & architect slide deck
+- [Agent Skills 2.0 Framework Presentation](agent-skills-framework-presentation.html) — Executive & architect slide deck
 - [Apex Action Contracts](Apex%20Action%20Contracts.md) — `Agent_Skill_State`, `Agent_Skill_LoadAndCompose`, `Agent_Skill_Loader`, `Agent_Skill_PromptComposer`, `Agent_Skill_Catalog`
 - [Agent Script Manual v5](Agent%20Script%20Manual%20v5.md) — Agent Script language and execution model
 - [DMO Seeding Guide](DMO%20Seeding%20Guide.md) — Seeding skills, bindings, and test cases

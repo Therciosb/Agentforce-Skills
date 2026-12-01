@@ -2,8 +2,8 @@
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>65.0</apiVersion>
     <isExposed>true</isExposed>
-    <masterLabel>Agent Skills Home</masterLabel>
-    <description>Repository overview, skill builder, and recent skills for the Agent Skills Admin home.</description>
+    <masterLabel>Agent Skills 2.0 Home</masterLabel>
+    <description>Repository overview, skill builder, and recent skills for the Agent Skills 2.0 Admin home.</description>
     <targets>
         <target>lightning__AppPage</target>
         <target>lightning__HomePage</target>

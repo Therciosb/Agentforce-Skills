@@ -1,8 +1,8 @@
 {
-  "name": "salesforce-app",
+  "name": "agentforce-skills",
   "private": true,
   "version": "1.0.0",
-  "description": "Salesforce App",
+  "description": "Reusable Agent Skills 2.0 Framework for Salesforce Agentforce",
   "scripts": {
     "lint": "eslint **/{aura,lwc}/**/*.js",
     "test": "npm run test:unit",

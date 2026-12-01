@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Utility bar for Agent Skills Admin app. Replaces default Contact/Opportunity items with skills management actions.</description>
+    <description>Utility bar for the Agent Skills 2.0 Admin app. Replaces default Contact/Opportunity items with skills management actions.</description>
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
@@ -49,7 +49,7 @@
         <name>backgroundComponents</name>
         <type>Background</type>
     </flexiPageRegions>
-    <masterLabel>Agent Skills Admin Utility Bar</masterLabel>
+    <masterLabel>Agent Skills 2.0 Admin Utility Bar</masterLabel>
     <template>
         <name>one:utilityBarTemplateDesktop</name>
         <properties>

@@ -1,4 +1,4 @@
-# Contributing to Agent Skills Framework
+# Contributing to Agent Skills 2.0 Framework
 
 Thank you for your interest in contributing. This document provides guidelines for contributing to the project.
 
@@ -11,7 +11,7 @@ Thank you for your interest in contributing. This document provides guidelines f
    ```
 3. **Run tests** to verify the baseline:
    ```bash
-   sf apex run test --tests Agent_Skill_Loader_Test,Agent_Skill_PromptComposer_Test,Agent_Skill_LoadAndCompose_Test --target-org <your-org> --result-format human
+   sf apex run test --tests Agent_Skill_Catalog_Test,Agent_Skill_Loader_Test,Agent_Skill_PromptComposer_Test,Agent_Skill_LoadAndCompose_Test,Agent_Skill_State_Test,Agent_Skill_Binding_Controller_Test,Agent_Skill_Test_Runner_Test --target-org <your-org> --result-format human
    ```
 
 ## Development Guidelines
@@ -48,4 +48,4 @@ When reporting issues, please include:
 
 ### Scope
 
-This project focuses on the Agent Skills framework: instruction loading, composition, and Agent Script integration. For Agentforce platform features or Agent Script language questions, refer to [Salesforce Developer Documentation](https://developer.salesforce.com/docs/atlas.en-us.agentforce.meta/agentforce/).
+This project focuses on the Agent Skills 2.0 Framework: instruction loading, composition, and Agent Script integration. For Agentforce platform features or Agent Script language questions, refer to [Salesforce Developer Documentation](https://developer.salesforce.com/docs/atlas.en-us.agentforce.meta/agentforce/).
