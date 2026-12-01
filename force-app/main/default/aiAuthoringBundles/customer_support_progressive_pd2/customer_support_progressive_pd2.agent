@@ -259,7 +259,7 @@ subagent generic_handler:
             | Active skills: {!@variables.skill_state.active_skills}
             | Before answering, check the request against the skills above. If it needs a skill that is not active, call {!@actions.switch_skills} with the complete CSV of skill names to use (no spaces after commas), then answer using the reloaded instructions. Keep a skill active while the conversation still needs it.
             |
-            | Here is your agent memory. Use it for greeting to resume unfinished tasks:
+            | Here is your agent memory. Use it for greeting and to resume unfinished tasks:
             | {!@variables.memory_state.agent_memory}
             |
             | Follow these instructions. They determine what to do and which tools to use:
