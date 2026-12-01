@@ -1,50 +1,43 @@
 # Agent Skills Admin App Setup
 
-## Agent bot user (Load And Compose)
+Setup and troubleshooting checklist for the **Agent Skills Admin** Lightning app (`Agent_Skills_Admin`) and agent runtime permissions.
 
-For agents that invoke `apex://Agent_Skill_LoadAndCompose` (or `flow://Load_And_Compose_Agent_Skills`), assign the **Agent Skills Agent Runtime** permission set to the bot user (e.g. `default_agent_user` in the agent config). This grants:
+## 1. Permission Sets
 
-- Apex class access: `Agent_Skill_LoadAndCompose`, `Agent_Skill_Loader`, `Agent_Skill_PromptComposer`, `GenericRenderAction`
-- Flow access: `Load_And_Compose_Agent_Skills`, `Compose_Agent_Skills_Prompt`, `Render_Data` (optional; agents use Apex directly)
-- Read access to `Agent_Skills_Repo__c`
+| Permission Set | Assign To | Grants |
+|---|---|---|
+| **Agent Skills Agent Runtime** (`Agent_Skills_Agent_Runtime`) | **Agent bot user** (`default_agent_user` in `.agent` config) | Apex access to `Agent_Skill_State`, `Agent_Skill_Catalog`, `Agent_Skill_LoadAndCompose`, `Agent_Skill_Loader`, `Agent_Skill_PromptComposer`, `GenericRenderAction`; Read access to `Agent_Skills_Repo__c`, `Agent_Skill_Binding__c`, `Agent_Skill_Binding_Item__c`; Create access to `Agent_Skill_Usage__e` / `Agent_Skill_Usage_Log__c`; plus CRUD/FLS on objects touched by agent tools |
+| **Agent Skills Author** (`Agent_Skills_Author`) | Skill authors / admins | Full authoring access to `Agent_Skills_Repo__c`, `Agent_Skill_Binding__c`, `Agent_Skill_Binding_Item__c`, `Agent_Skill_Test_Case__c`, `Agent_Skill_Test_Result__c`, and `Agent_Skills_Admin` app tabs |
+| **Agent Skills Reviewer** (`Agent_Skills_Reviewer`) | Governance reviewers | Review/approval access to `Agent_Skills_Repo__c` and read access to bindings, tests, and usage logs |
+| **Agent Skills Consumer** (`Agent_Skills_Consumer`) | Read-only users / analysts | Read access to skills, bindings, test results, and usage logs |
 
-**Setup:** Users → select the bot user → Permission Set Assignments → Add Assignments → Agent Skills Agent Runtime.
+**Assign to the agent bot user:** Setup → Users → select the Einstein Agent User → Permission Set Assignments → Add Assignments → **Agent Skills Agent Runtime**.
 
-## Data not showing in list views
+## 2. App Navigation & Utility Bar
 
-If you see the tabs but no records:
+The `Agent_Skills_Admin` Lightning app includes 5 tabs plus a utility bar:
 
-1. **Select the "All" list view** – Use the list view dropdown (top of the list) and choose **All** instead of "Recently Viewed" or "My Records".
-2. **Refresh the page** – Hard refresh (Ctrl+Shift+R or Cmd+Shift+R).
+- **Home** — `skillBuilder` LWC (AI-assisted Draft skill generator via `Generate_Agent_Skill` prompt template)
+- **Skills** (`Agent_Skills_Repo__c`) — Skill catalog with tabbed record page and `skillDependencyTree` LWC
+- **Agents** (`skillAgentWiring`) — Per-agent, per-subagent skill wiring (`Always`, `Default`, `Selectable`), `Agent_Tools__c`, `Require_Approval__c`, Agent Script snippet generator, and live `skillStatePreview`
+- **Tests** (`skillTestStudio`) — Per-subagent routing test cases (`Agent_Skill_Test_Case__c`), live routing execution via `Route_Agent_Skill`, result history (`Agent_Skill_Test_Result__c`), live `skillStatePreview`, and Testing Center YAML export
+- **Usage** (`Agent_Skill_Usage_Log__c`) — Runtime invocation logs captured from `Agent_Skill_Usage__e`
+- **Utility Bar** (`Agent_Skills_Admin_UtilityBar`) — Quick actions: New Skill, Import, Export, Bulk Edit
 
-The seed script creates 1 role, 4 core skills, 3 skills, 8 workflows, and 3 Agent_Context__c demo records. Records are owned by the user who ran the seed.
+## 3. Platform Cache Partition
 
-## Instruction Body not showing on record page
+`Agent_Skill_Catalog` uses the `local.AgentSkills` org Platform Cache partition (`force-app/main/default/cachePartitions/AgentSkills.cachePartition-meta.xml`). In orgs without allocated org cache capacity, `Agent_Skill_Catalog` gracefully falls back to transaction-scoped caching + SOQL without failing.
 
-If you only see metadata (Name, ExternalId__c, Status__c, etc.) but not Description__c, WhenToUse__c, or InstructionBody__c:
+## 4. Troubleshooting
 
-1. **Log out and log back in** – Layout and field permission changes require a new session.
-2. **Confirm your profile** – Layout assignments were added to the Admin profile. If you use a different profile (e.g. Modified Admin User), go to **Setup → Object Manager → Agent_Skills_Repo__c → Page Layouts** and assign "Agent Skills Repo Layout" to your profile.
-3. **Check field-level security** – Go to **Setup → Object Manager → Agent_Skills_Repo__c → Fields and Relationships**. For InstructionBody__c, Description__c, and WhenToUse__c, ensure your profile has Read and Edit access.
+### Data not showing in list views
+1. Switch the list view dropdown from **Recently Viewed** to **All**.
+2. Hard refresh the page (`Cmd+Shift+R` / `Ctrl+Shift+R`).
+3. Verify the seed scripts were run (see [DMO Seeding Guide](DMO%20Seeding%20Guide.md)).
 
-## Tab visibility
+### Instruction Body not showing on `Agent_Skills_Repo__c` record page
+1. Log out and log back in after deploying layouts/FLS.
+2. Assign one of the `Agent_Skills_*` permission sets (preferred) or verify FLS on `InstructionBody__c`, `Description__c`, `WhenToUse__c`, and `References__c` for your profile.
 
-If you only see the **Home** tab in the Agent Skills Admin app, your profile may not have tab visibility for the custom objects.
-
-### Fix: Add tab visibility to your profile
-
-1. Go to **Setup** → **Users** → **Profiles**
-2. Open your profile (e.g. **System Administrator** or **Admin**)
-3. Find **Tab Settings** (or **Object Settings** → **Tab Settings**)
-4. Click **Edit**
-5. For **Agent Skills Repo**, set visibility to **Default On**
-6. Save
-
-### Alternative: Use direct URLs
-
-You can open the object list views directly:
-
-- Agent Skills Repo: `/lightning/o/Agent_Skills_Repo__c/list`
-
-Append these to your org URL, e.g.:
-`https://your-org.lightning.force.com/lightning/o/Agent_Skills_Repo__c/list`
+### Missing tabs in `Agent_Skills_Admin`
+Assign `Agent_Skills_Author` (or `Reviewer`/`Consumer`) to your user, or set tab visibility to **Default On** on your profile under Setup → Profiles → Object Settings / Tab Settings.
