@@ -13,37 +13,36 @@ This document describes the optional Long-Term Memory (LTM) integration for agen
   - `Communication_Style__c`
   - `User_Tier__c`
 
-## Apex Action Contracts
-
-The agents use **Apex invocable actions** directly (`apex://LoadAgentMemory`, `apex://SaveAgentContext`). This approach returns a formatted string for personalization and uses scalar-only inputs for save, which is more stable and easier to wire in Agent Script.
+## Action Contracts
 
 ### LoadAgentMemory (Read)
 
 - **Target:** `apex://LoadAgentMemory`
-- **Inputs:** `contactId` (Text)
+- **Inputs:** `contactId` (String)
 - **Outputs:**
-  - `agentMemory` (Text) — formatted merge of all memory fields for prompt injection
-  - `memorySummary`, `memoryGoal`, `hasIssue`, `memoryStyle` (for checkpoint agents)
-- **Implementation:** Apex queries `Agent_Context__c` by Contact and formats fields into a single string.
+  - `memoryState` (`LoadAgentMemory.MemoryState` object: `loaded`, `agent_memory`, `summary`, `goal`, `has_issue`, `style`) — single combined state object for wired agents (`@apexClassType/c__LoadAgentMemory$MemoryState`)
+  - `agentMemory` (String) — formatted merge of all memory fields for prompt injection (legacy/scalar consumers)
+  - `memorySummary`, `memoryGoal`, `hasIssue`, `memoryStyle` (scalar fields for legacy/flow consumers)
+- **Implementation:** Apex queries `Agent_Context__c` by Contact and formats fields into a single prompt-ready string and `MemoryState` object.
 
-### SaveAgentContext (Write)
+### SaveAgentContext / Save_Agent_ContextObject (Write)
 
-- **Target:** `apex://SaveAgentContext`
-- **Inputs:** `contactId`, `newSummary`, `newGoal`, `hasIssue`, `newStyle` (scalars only; no record payload)
-- **Output:** `success` (Boolean)
-- **Implementation:** Apex finds or creates `Agent_Context__c` by Contact and updates with scalar values.
+- **Targets:** `apex://SaveAgentContext` (or `flow://Save_Agent_ContextObject`, which wraps it)
+- **Inputs (scalars only):** `contactId` (`contact_id` in flow), `newSummary`, `newGoal`, `hasIssue`, `newStyle`
+- **Outputs:**
+  - `success` (Boolean)
+  - `memoryState` (`LoadAgentMemory.MemoryState`) — refreshed memory state returned by `SaveAgentContext`
+- **Implementation:** Finds or creates `Agent_Context__c` by Contact and persists the structured Markdown summary (`## User Context`, `## Issues & Resolution Status`, `## Pending Goals`, `## Key Facts & Decisions`, `## Session Highlights`) and scalar fields, returning the updated `MemoryState`.
 
-## Runtime Pattern Used
+## Runtime Patterns
 
-1. `start_agent` loads memory via `apex://LoadAgentMemory`.
-2. Formatted string mapped to `@variables.agent_memory` from `@outputs.agentMemory`.
-3. Topics inject `agent_memory` in prompts: `Here is your past context. Use it for personalization:\n{!@variables.agent_memory}`
-4. Topics load and compose skills via `load_and_compose_skills` (`apex://Agent_Skill_LoadAndCompose`), then consume memory and composed instructions.
-5. `finalization` persists updated memory through `apex://SaveAgentContext` with scalar inputs only.
+### Wired Progressive-Disclosure Agent (`customer_support_progressive_pd2`)
+Uses a single `memory_state: mutable object = {"loaded": False, "agent_memory": ""}` variable (same object pattern as `skill_state`):
+1. On first turn in `generic_handler`, if `@variables.memory_state.loaded == False` and `ContactId` is present (from `MessagingContactId` or preview context), `run @actions.load_user_memory` populates `@variables.memory_state` from `@outputs.memoryState`.
+2. `{!@variables.memory_state.agent_memory}` is injected into reasoning instructions alongside `{!@variables.skill_state.skill_instructions}`.
+3. Before answering, the model calls `update_memory` (`@actions.save_user_memory` → `apex://SaveAgentContext`), which persists directly to `Agent_Context__c` and refreshes `@variables.memory_state` from `@outputs.memoryState` (no `after_reasoning` block required).
 
-## Important Rules
-
-- Keep `set @variables...=@outputs...` inside the `run` block.
-- Use `agent_memory` (formatted string) directly in prompts; avoid dynamic merge expressions in `system.instructions`.
-- Keep `system.instructions` static and use topic reasoning for dynamic instruction text.
-- Save action: pass scalar inputs only (`contactId`, `newSummary`, `newGoal`, `hasIssue`, `newStyle`); no `context_record` input.
+### Legacy Topic-Based Agent (`customer_support_skill_demo`)
+1. `start_agent` loads memory via `apex://LoadAgentMemory` into `@variables.agent_memory`.
+2. Topics inject `{!@variables.agent_memory}` in prompts.
+3. The `finalization` topic persists context via `apex://SaveAgentContext`.

@@ -10,12 +10,13 @@
 #   - The model calls switch_skills to change requested_skills. Instructions
 #     re-resolve after the tool runs, and skills reload whenever
 #     requested_skills differs from skill_state.active_skills.
-#   - Optional LTM: loads Agent_Context__c for ContactId once per session. The
-#     model records memory with update_memory; after_reasoning saves it.
+#   - Optional LTM: loads Agent_Context__c into memory_state once per session.
+#     The model calls update_memory to save directly via SaveAgentContext and
+#     refresh memory_state.
 #
-# skill_state fields are read-only in Agent Script; only the Apex action writes
-# the object. Its default must contain active_skills: reading a missing field
-# makes the whole if condition evaluate false.
+# skill_state and memory_state fields are read-only in Agent Script; only their
+# Apex actions write the objects. Defaults must include any fields read in if
+# conditions (reading a missing field makes the whole if evaluate false).
 #
 # Test contacts (myDevOrg) with Agent_Context__c memory. In messaging sessions
 # ContactId is filled from MessagingContactId (@MessagingEndUser.ContactId).
@@ -66,13 +67,8 @@ variables:
         description: "Skill menu, active skills, composed instructions, and warnings from Agent_Skill_State."
     requested_skills: mutable string = ""
         description: "CSV of skills the model asked for. A change triggers a reload."
-    context_loaded: mutable boolean = False
-    memory_dirty: mutable boolean = False
-    agent_memory: mutable string = ""
-    memory_summary: mutable string = ""
-    memory_goal: mutable string = ""
-    memory_has_issue: mutable boolean = False
-    memory_style: mutable string = ""
+    memory_state: mutable object = {"loaded": False, "agent_memory": ""}
+        description: "Long-term memory state loaded from and saved to Agent_Context__c."
 
 start_agent agent_router:
     description: "Hand off to the generic handler."
@@ -111,34 +107,32 @@ subagent generic_handler:
                 contactId: string
                     description: "Contact identifier."
             outputs:
-                agentMemory: string
-                    description: "Formatted merge of memory fields for personalization."
-                memorySummary: string
-                    description: "Last conversation summary."
-                memoryGoal: string
-                    description: "Pending goal."
+                memoryState: object
+                    description: "Combined long-term memory state (loaded, agent_memory, summary, goal, has_issue, style)."
+                    complex_data_type_name: "@apexClassType/c__LoadAgentMemory$MemoryState"
+                    filter_from_agent: True
+            target: "apex://LoadAgentMemory"
+        save_user_memory:
+            description: "Persist an Agent_Context__c memory checkpoint and refresh memory_state (optional LTM)."
+            inputs:
+                contactId: string
+                    description: "Contact identifier."
+                newSummary: string
+                    description: "Structured Markdown conversation summary."
+                newGoal: string
+                    description: "Pending goal or empty string."
                 hasIssue: boolean
                     description: "Unresolved issue flag."
-                memoryStyle: string
-                    description: "Communication style."
-            target: "apex://LoadAgentMemory"
-        save_context:
-            description: "Persist an Agent_Context__c memory checkpoint (optional LTM)."
-            inputs:
-                contact_id: string
-                    description: "Contact ID."
-                new_summary: string
-                    description: "Structured Markdown conversation summary."
-                new_goal: string
-                    description: "Pending goal or empty string."
-                has_issue: boolean
-                    description: "Unresolved issue flag."
-                new_style: string
+                newStyle: string
                     description: "Communication style: concise, detailed, or formal."
             outputs:
                 success: boolean
                     description: "Whether save succeeded."
-            target: "flow://Save_Agent_ContextObject"
+                memoryState: object
+                    description: "Refreshed long-term memory state after saving."
+                    complex_data_type_name: "@apexClassType/c__LoadAgentMemory$MemoryState"
+                    filter_from_agent: True
+            target: "apex://SaveAgentContext"
         create_case:
             description: "Create a new support case from a concise subject line."
             inputs:
@@ -245,15 +239,10 @@ subagent generic_handler:
             if @variables.ContactId == "" and @variables.MessagingContactId and @variables.MessagingContactId != "":
                 set @variables.ContactId=@variables.MessagingContactId
 
-            if @variables.context_loaded == False and @variables.ContactId and @variables.ContactId != "":
+            if @variables.memory_state.loaded == False and @variables.ContactId and @variables.ContactId != "":
                 run @actions.load_user_memory
                     with contactId=@variables.ContactId
-                    set @variables.agent_memory=@outputs.agentMemory
-                    set @variables.memory_summary=@outputs.memorySummary
-                    set @variables.memory_goal=@outputs.memoryGoal
-                    set @variables.memory_has_issue=@outputs.hasIssue
-                    set @variables.memory_style=@outputs.memoryStyle
-                set @variables.context_loaded=True
+                    set @variables.memory_state=@outputs.memoryState
 
             if @variables.requested_skills != @variables.skill_state.active_skills:
                 run @actions.load_skill_state
@@ -270,26 +259,27 @@ subagent generic_handler:
             | Before answering, check the request against the skills above. If it needs a skill that is not active, call {!@actions.switch_skills} with the complete CSV of skill names to use (no spaces after commas), then answer using the reloaded instructions. Keep a skill active while the conversation still needs it.
             |
             | agent_memory (empty if none):
-            | {!@variables.agent_memory}
+            | {!@variables.memory_state.agent_memory}
             |
             | Follow these instructions. They determine what to do and which tools to use:
             | {!@variables.skill_state.skill_instructions}
 
             if @variables.ContactId and @variables.ContactId != "":
-                | Before your final answer on each turn, call {!@actions.update_memory} once to record the conversation so far. It is saved automatically.
+                | Before your final answer on each turn, call {!@actions.update_memory} once to save the conversation so far.
 
         actions:
             switch_skills: @utils.setVariables
                 description: "Change which skills are active for this request. Pass the complete CSV of skill names from the skill menu."
                 with requested_skills=...
-            update_memory: @utils.setVariables
-                description: "Record long-term memory for this customer. Do not respond to the user in the same step."
+            update_memory: @actions.save_user_memory
+                description: "Save long-term memory for this customer directly to Agent_Context__c."
                 available when @variables.ContactId and @variables.ContactId != ""
-                with memory_summary=...
-                with memory_goal=...
-                with memory_has_issue=...
-                with memory_style=...
-                with memory_dirty=True
+                with contactId=@variables.ContactId
+                with newSummary=...
+                with newGoal=...
+                with hasIssue=...
+                with newStyle=...
+                set @variables.memory_state=@outputs.memoryState
             create_case: @actions.create_case
                 description: "Create a new support case from a concise, user-approved subject."
                 available when @variables.skill_state.tools.create_case == True
@@ -326,13 +316,3 @@ subagent generic_handler:
                 available when @variables.skill_state.tools.send_verification_email == True and @variables.ContactId and @variables.ContactId != ""
                 with customer_id=@variables.ContactId
                 with email=...
-
-    after_reasoning:
-        if @variables.memory_dirty == True and @variables.ContactId and @variables.ContactId != "":
-            run @actions.save_context
-                with contact_id=@variables.ContactId
-                with new_summary=@variables.memory_summary
-                with new_goal=@variables.memory_goal
-                with has_issue=@variables.memory_has_issue
-                with new_style=@variables.memory_style
-            set @variables.memory_dirty=False

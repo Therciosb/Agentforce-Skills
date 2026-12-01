@@ -93,7 +93,7 @@ Object fields are read-only: replace the whole object from an action output; nev
 - `instructionNames` CSV has **no spaces after commas**.
 
 Bundles:
-- `customer_support_progressive_pd2` — the wired reference agent: `Agent_Skill_State`, skill switching, tool gating, LTM with a deterministic save in `after_reasoning`.
+- `customer_support_progressive_pd2` — the wired reference agent: `Agent_Skill_State`, skill switching, tool gating, and optional LTM via a single `memory_state` object (`LoadAgentMemory` / `SaveAgentContext`).
 - `skill_load_test` — minimal agent to validate the load/compose pipeline (no LTM).
 - `customer_support_skill_demo` — full demo with **optional** LTM via `Agent_Context__c` and the Get/Save agent-context flows (`agent_memory` injected directly as `{!@variables.agent_memory}`). See `docs/LTM Integration Mapping.md`.
 - `render_data_test` — exercises the Generic Render Action.

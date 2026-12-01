@@ -3,9 +3,18 @@
  * for use as agent_memory in Agentforce. Replaces the Get Records flow logic.
  */
 public with sharing class LoadAgentMemory {
+    public class MemoryState {
+        @AuraEnabled public Boolean loaded;
+        @AuraEnabled public String agent_memory;
+        @AuraEnabled public String summary;
+        @AuraEnabled public String goal;
+        @AuraEnabled public Boolean has_issue;
+        @AuraEnabled public String style;
+    }
+
     @InvocableMethod(
         label='Load Agent Memory'
-        description='Loads Agent_Context__c by contact ID and returns a formatted string for agent personalization.'
+        description='Loads Agent_Context__c by contact ID and returns a formatted string and MemoryState object for agent personalization.'
     )
     public static List<OutputParameters> loadMemory(List<InputParameters> inputs) {
         List<OutputParameters> outputs = new List<OutputParameters>();
@@ -20,6 +29,7 @@ public with sharing class LoadAgentMemory {
         output.agentMemory = '';
 
         if (String.isBlank(input.contactId)) {
+            output.memoryState = buildState(false, '', '', '', false, '');
             return output;
         }
 
@@ -36,6 +46,7 @@ public with sharing class LoadAgentMemory {
             output.memoryGoal = '';
             output.hasIssue = false;
             output.memoryStyle = '';
+            output.memoryState = buildState(true, '', '', '', false, '');
             return output;
         }
 
@@ -45,10 +56,36 @@ public with sharing class LoadAgentMemory {
         output.memoryGoal = ctx.Pending_Goal__c;
         output.hasIssue = ctx.Unresolved_Issue__c == true;
         output.memoryStyle = ctx.Communication_Style__c;
+        output.memoryState = buildState(
+            true,
+            output.agentMemory,
+            output.memorySummary,
+            output.memoryGoal,
+            output.hasIssue,
+            output.memoryStyle
+        );
         return output;
     }
 
-    private static String formatContext(Agent_Context__c ctx) {
+    public static MemoryState buildState(
+        Boolean loaded,
+        String agentMemory,
+        String summary,
+        String goal,
+        Boolean hasIssue,
+        String style
+    ) {
+        MemoryState state = new MemoryState();
+        state.loaded = loaded == true;
+        state.agent_memory = agentMemory != null ? agentMemory : '';
+        state.summary = summary != null ? summary : '';
+        state.goal = goal != null ? goal : '';
+        state.has_issue = hasIssue == true;
+        state.style = style != null ? style : '';
+        return state;
+    }
+
+    public static String formatContext(Agent_Context__c ctx) {
         List<String> parts = new List<String>();
 
         if (String.isNotBlank(ctx.Name)) {
@@ -80,6 +117,8 @@ public with sharing class LoadAgentMemory {
     }
 
     public class OutputParameters {
+        @InvocableVariable(label='Memory State' description='Combined long-term memory state object (loaded, agent_memory, summary, goal, has_issue, style).')
+        public MemoryState memoryState;
         @InvocableVariable(label='Agent Memory' description='Formatted merge of all memory fields for agent personalization')
         public String agentMemory;
         @InvocableVariable(label='Memory Summary' description='Last topic summary for checkpoint agents')

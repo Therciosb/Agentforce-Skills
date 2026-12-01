@@ -44,6 +44,13 @@ private class LoadAgentMemoryTest {
         System.assertEquals('Upgrade plan', output.memoryGoal);
         System.assertEquals(true, output.hasIssue);
         System.assertEquals('Detailed', output.memoryStyle);
+        Assert.isNotNull(output.memoryState, 'memoryState should be populated');
+        Assert.isTrue(output.memoryState.loaded, 'memoryState.loaded should be true');
+        Assert.areEqual(output.agentMemory, output.memoryState.agent_memory, 'memoryState.agent_memory should match');
+        Assert.areEqual('Previous conversation summary.', output.memoryState.summary, 'memoryState.summary should match');
+        Assert.areEqual('Upgrade plan', output.memoryState.goal, 'memoryState.goal should match');
+        Assert.isTrue(output.memoryState.has_issue, 'memoryState.has_issue should be true');
+        Assert.areEqual('Detailed', output.memoryState.style, 'memoryState.style should match');
     }
 
     @IsTest
@@ -64,6 +71,8 @@ private class LoadAgentMemoryTest {
         System.assertEquals('', output.memoryGoal);
         System.assertEquals(false, output.hasIssue);
         System.assertEquals('', output.memoryStyle);
+        Assert.isTrue(output.memoryState.loaded, 'loaded should be true when contactId was queried');
+        Assert.areEqual('', output.memoryState.agent_memory, 'agent_memory should be blank when no record exists');
     }
 
     @IsTest
@@ -79,5 +88,6 @@ private class LoadAgentMemoryTest {
 
         System.assertEquals(1, outputs.size());
         System.assertEquals('', outputs[0].agentMemory);
+        Assert.isFalse(outputs[0].memoryState.loaded, 'loaded should be false when contactId is blank');
     }
 }

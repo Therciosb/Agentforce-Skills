@@ -28,6 +28,12 @@ private class SaveAgentContextTest {
 
         System.assertEquals(1, outputs.size());
         System.assertEquals(true, outputs[0].success, 'Save should succeed');
+        Assert.isNotNull(outputs[0].memoryState, 'memoryState should be returned');
+        Assert.isTrue(outputs[0].memoryState.loaded, 'memoryState.loaded should be true');
+        Assert.isTrue(outputs[0].memoryState.agent_memory.contains('New conversation summary.'), 'agent_memory should include saved summary');
+        Assert.areEqual('Complete upgrade', outputs[0].memoryState.goal, 'memoryState.goal should match');
+        Assert.isFalse(outputs[0].memoryState.has_issue, 'memoryState.has_issue should be false');
+        Assert.areEqual('Concise', outputs[0].memoryState.style, 'memoryState.style should match');
 
         Agent_Context__c ctx = [
             SELECT Last_Topic_Summary__c, Pending_Goal__c, Unresolved_Issue__c, Communication_Style__c
@@ -67,6 +73,9 @@ private class SaveAgentContextTest {
 
         System.assertEquals(1, outputs.size());
         System.assertEquals(true, outputs[0].success);
+        Assert.isTrue(outputs[0].memoryState.loaded, 'memoryState.loaded should be true');
+        Assert.isTrue(outputs[0].memoryState.agent_memory.contains('Updated summary.'), 'agent_memory should include updated summary');
+        Assert.isTrue(outputs[0].memoryState.has_issue, 'memoryState.has_issue should be true');
 
         Agent_Context__c ctx = [
             SELECT Last_Topic_Summary__c, Pending_Goal__c, Unresolved_Issue__c, Communication_Style__c
@@ -96,5 +105,6 @@ private class SaveAgentContextTest {
 
         System.assertEquals(1, outputs.size());
         System.assertEquals(false, outputs[0].success);
+        Assert.isFalse(outputs[0].memoryState.loaded, 'memoryState.loaded should be false for blank contact');
     }
 }
