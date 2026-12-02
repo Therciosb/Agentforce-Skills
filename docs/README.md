@@ -6,7 +6,7 @@ Documentation for the reusable **Agent Skills 2.0 Framework** for Agentforce, it
 
 | Document | Audience | Description |
 |---|---|---|
-| [Agent Skills 2.0 Framework Presentation](agent-skills-framework-presentation.html) | Architects, engineering leads, stakeholders | Self-contained interactive 13-slide HTML deck covering progressive disclosure with the Customer Support agent (`customer_support_progressive_pd2` / `generic_handler`), runtime mechanics, and multi-agent enterprise value |
+| [Agent Skills 2.0 Framework Presentation](agent-skills-framework-presentation.html) | Architects, engineering leads, stakeholders | Self-contained interactive 12-slide HTML deck covering progressive disclosure with the Customer Support agent (`customer_support_progressive_pd2` / `generic_handler`), runtime mechanics, and multi-agent enterprise value |
 
 ## Framework Documentation
 
