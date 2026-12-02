@@ -136,7 +136,7 @@ Agentforce-Skills/
 | [LTM Integration Mapping](docs/LTM%20Integration%20Mapping.md) | Optional persistent memory (`Agent_Context__c`, `LoadAgentMemory`, `SaveAgentContext`, `memory_state`) |
 | [Generic Render Action Plan](docs/Generic-Render-Action-Implementation-Plan.md) | Structured UI rendering (`table`, `card`, `list`, `key-value`) in agent responses |
 | [LWC in Agent Responses Guide](docs/LWC-in-Agent-Responses-Guide.md) | Configuring custom Lightning types and LWCs for agent output |
-| [HTML Presentation](docs/agent-skills-framework-presentation.html) | Self-contained 12-slide interactive architecture & value deck (open locally in any browser) |
+| [HTML Presentation](docs/agent-skills-framework-presentation.html) | Self-contained 13-slide interactive architecture & value deck (open locally in any browser) |
 
 ---
 
