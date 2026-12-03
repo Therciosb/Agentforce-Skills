@@ -25,10 +25,27 @@
     padding: 1.5rem 1.5rem 1.25rem;
 }
 
+.head__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
 .head__title {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    min-width: 0;
+}
+
+.head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
 }
 
 .head__icon {
@@ -94,6 +111,13 @@
 .pill--draft .pill__dot {
     background: #dd7a01;
 }
+.pill--deprecated {
+    color: #4b5563;
+    background: #f1f3f6;
+}
+.pill--deprecated .pill__dot {
+    background: #706e6b;
+}
 
 .head__desc {
     margin: 0.85rem 0 0;
@@ -130,6 +154,52 @@
     font-weight: 600;
     color: var(--ash-ink);
     font-variant-numeric: tabular-nums;
+}
+
+/* ---- Inline Edit Form ---- */
+.edit-card {
+    background: var(--ash-surface);
+    border: 1px solid var(--ash-line);
+    border-radius: var(--ash-radius);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.edit-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ash-line);
+}
+
+.edit-card__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ash-line);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem 1rem;
+}
+
+.form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.mono-textarea {
+    --slds-c-textarea-sizing-min-height: 16rem;
+    font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', Menlo, monospace;
 }
 
 /* ---- When-to-use callout ---- */
@@ -230,10 +300,14 @@
 
 @media (max-width: 40rem) {
     .head,
-    .block {
+    .block,
+    .edit-card {
         padding: 1.1rem;
     }
     .meta {
         gap: 1.1rem;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
     }
 }

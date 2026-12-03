@@ -8,64 +8,252 @@
 
     <template lwc:if={loaded}>
         <article class="view">
-            <!-- Identity header -->
-            <header class="head">
-                <div class="head__title">
-                    <lightning-icon icon-name={typeMeta.icon} size="small" class="head__icon"></lightning-icon>
-                    <h1 class="head__name">{name}</h1>
+            <template lwc:if={actionError}>
+                <div class="notice notice--error" role="alert">
+                    <lightning-icon icon-name="utility:error" size="x-small" variant="error"></lightning-icon>
+                    <span>{actionError}</span>
                 </div>
-                <div class="head__tags">
-                    <span class="tag">{typeMeta.label}</span>
-                    <span class={statusClass}>
-                        <span class="pill__dot"></span>{statusLabel}
-                    </span>
-                </div>
-                <template lwc:if={description}>
-                    <p class="head__desc">{description}</p>
-                </template>
-                <dl class="meta">
-                    <template for:each={metaItems} for:item="m">
-                        <div key={m.key} class="meta__item">
-                            <dt>{m.label}</dt>
-                            <dd>{m.value}</dd>
+            </template>
+
+            <!-- VIEW MODE -->
+            <template lwc:if={isEditing}>
+                <section class="edit-card" aria-label="Edit skill">
+                    <header class="edit-card__head">
+                        <div class="head__title">
+                            <lightning-icon icon-name="utility:edit" size="small" class="head__icon"></lightning-icon>
+                            <h1 class="head__name">Edit skill</h1>
                         </div>
-                    </template>
-                </dl>
-            </header>
+                        <div class="head__actions">
+                            <lightning-button
+                                label="Cancel"
+                                variant="neutral"
+                                onclick={handleCancelEdit}
+                                disabled={saving}></lightning-button>
+                            <lightning-button
+                                label={saveLabel}
+                                variant="brand"
+                                icon-name="utility:save"
+                                onclick={handleSave}
+                                disabled={saving}></lightning-button>
+                        </div>
+                    </header>
 
-            <!-- When to use -->
-            <template lwc:if={whenToUse}>
-                <section class="callout" aria-label="When to use">
-                    <div class="callout__head">
-                        <lightning-icon icon-name="utility:routing_offline" size="x-small"></lightning-icon>
-                        <h2>When to use</h2>
+                    <div class="form-grid">
+                        <lightning-input
+                            label="Instruction Name"
+                            value={draft.name}
+                            data-field="name"
+                            required
+                            field-level-help="Must match Type prefix: role-, core-skill-, skill-, or workflow-."
+                            onchange={handleFieldChange}></lightning-input>
+
+                        <lightning-combobox
+                            label="Type"
+                            value={draft.type}
+                            options={typeOptions}
+                            data-field="type"
+                            required
+                            onchange={handleFieldChange}></lightning-combobox>
+
+                        <lightning-combobox
+                            label="Status"
+                            value={draft.status}
+                            options={statusOptions}
+                            data-field="status"
+                            required
+                            onchange={handleFieldChange}></lightning-combobox>
+
+                        <lightning-input
+                            label="Version"
+                            value={draft.version}
+                            data-field="version"
+                            required
+                            onchange={handleFieldChange}></lightning-input>
+
+                        <lightning-input
+                            label="Locale"
+                            value={draft.locale}
+                            data-field="locale"
+                            required
+                            onchange={handleFieldChange}></lightning-input>
+
+                        <lightning-input
+                            type="number"
+                            label="Priority"
+                            value={draft.priority}
+                            data-field="priority"
+                            onchange={handleFieldChange}></lightning-input>
                     </div>
-                    <p class="callout__body">{whenToUse}</p>
+
+                    <div class="form-stack">
+                        <lightning-textarea
+                            label="Description"
+                            value={draft.description}
+                            data-field="description"
+                            onchange={handleFieldChange}></lightning-textarea>
+
+                        <lightning-textarea
+                            label="When to use"
+                            value={draft.whenToUse}
+                            data-field="whenToUse"
+                            field-level-help="Short routing summary shown in the skill menu."
+                            onchange={handleFieldChange}></lightning-textarea>
+
+                        <lightning-textarea
+                            class="mono-textarea"
+                            label="Instruction body"
+                            value={draft.instructionBody}
+                            data-field="instructionBody"
+                            field-level-help="Full prompt instructions. Use [[tool:ActionName]] to reference gated agent tools."
+                            onchange={handleFieldChange}></lightning-textarea>
+
+                        <lightning-input
+                            label="References"
+                            value={draft.references}
+                            data-field="references"
+                            field-level-help="Comma-separated skill or workflow names (no spaces). You can also manage these in the Dependencies sidebar."
+                            onchange={handleFieldChange}></lightning-input>
+                    </div>
+
+                    <footer class="edit-card__foot">
+                        <lightning-button
+                            label="Cancel"
+                            variant="neutral"
+                            onclick={handleCancelEdit}
+                            disabled={saving}></lightning-button>
+                        <lightning-button
+                            label={saveLabel}
+                            variant="brand"
+                            icon-name="utility:save"
+                            onclick={handleSave}
+                            disabled={saving}></lightning-button>
+                    </footer>
                 </section>
             </template>
 
-            <!-- Instruction body -->
-            <template lwc:if={instructionBody}>
-                <section class="block" aria-label="Instruction body">
-                    <h2 class="block__title">Instruction body</h2>
-                    <pre class="block__pre">{instructionBody}</pre>
-                </section>
-            </template>
-
-            <!-- References -->
-            <template lwc:if={hasReferences}>
-                <section class="block" aria-label="References">
-                    <h2 class="block__title">References</h2>
-                    <ul class="chips">
-                        <template for:each={references} for:item="ref">
-                            <li key={ref.name} class="chip">
-                                <lightning-icon icon-name="utility:link" size="xx-small"></lightning-icon>
-                                <span>{ref.name}</span>
-                            </li>
+            <template lwc:else>
+                <!-- Identity header -->
+                <header class="head">
+                    <div class="head__top">
+                        <div class="head__title">
+                            <lightning-icon icon-name={typeMeta.icon} size="small" class="head__icon"></lightning-icon>
+                            <h1 class="head__name">{name}</h1>
+                        </div>
+                        <div class="head__actions">
+                            <template lwc:if={isDraft}>
+                                <lightning-button
+                                    label={activateLabel}
+                                    variant="brand"
+                                    icon-name="utility:check"
+                                    onclick={handleActivate}
+                                    disabled={busy}></lightning-button>
+                            </template>
+                            <lightning-button
+                                label="Edit"
+                                variant="neutral"
+                                icon-name="utility:edit"
+                                onclick={handleStartEdit}
+                                disabled={busy}></lightning-button>
+                            <lightning-button
+                                label="Delete"
+                                variant="destructive-text"
+                                icon-name="utility:delete"
+                                onclick={handleRequestDelete}
+                                disabled={busy}></lightning-button>
+                        </div>
+                    </div>
+                    <div class="head__tags">
+                        <span class="tag">{typeMeta.label}</span>
+                        <span class={statusClass}>
+                            <span class="pill__dot"></span>{statusLabel}
+                        </span>
+                    </div>
+                    <template lwc:if={description}>
+                        <p class="head__desc">{description}</p>
+                    </template>
+                    <dl class="meta">
+                        <template for:each={metaItems} for:item="m">
+                            <div key={m.key} class="meta__item">
+                                <dt>{m.label}</dt>
+                                <dd>{m.value}</dd>
+                            </div>
                         </template>
-                    </ul>
-                </section>
+                    </dl>
+                </header>
+
+                <!-- When to use -->
+                <template lwc:if={whenToUse}>
+                    <section class="callout" aria-label="When to use">
+                        <div class="callout__head">
+                            <lightning-icon icon-name="utility:routing_offline" size="x-small"></lightning-icon>
+                            <h2>When to use</h2>
+                        </div>
+                        <p class="callout__body">{whenToUse}</p>
+                    </section>
+                </template>
+
+                <!-- Instruction body -->
+                <template lwc:if={instructionBody}>
+                    <section class="block" aria-label="Instruction body">
+                        <h2 class="block__title">Instruction body</h2>
+                        <pre class="block__pre">{instructionBody}</pre>
+                    </section>
+                </template>
+
+                <!-- References -->
+                <template lwc:if={hasReferences}>
+                    <section class="block" aria-label="References">
+                        <h2 class="block__title">References</h2>
+                        <ul class="chips">
+                            <template for:each={references} for:item="ref">
+                                <li key={ref.name} class="chip">
+                                    <lightning-icon icon-name="utility:link" size="xx-small"></lightning-icon>
+                                    <span>{ref.name}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </section>
+                </template>
             </template>
         </article>
+
+        <!-- Delete confirmation modal -->
+        <template lwc:if={confirmingDelete}>
+            <section
+                role="dialog"
+                tabindex="-1"
+                aria-modal="true"
+                aria-labelledby="delete-modal-heading"
+                class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 id="delete-modal-heading" class="slds-modal__title slds-hyphenate">
+                            Delete skill
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <p>
+                            Are you sure you want to permanently delete
+                            <strong> {name}</strong>? Any agents or skills referencing this record
+                            will no longer be able to load it.
+                        </p>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button
+                            label="Cancel"
+                            variant="neutral"
+                            onclick={handleCancelDelete}
+                            disabled={deleting}></lightning-button>
+                        <lightning-button
+                            class="slds-m-left_x-small"
+                            label={deleteConfirmLabel}
+                            variant="destructive"
+                            onclick={handleConfirmDelete}
+                            disabled={deleting}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+        </template>
     </template>
 </template>
