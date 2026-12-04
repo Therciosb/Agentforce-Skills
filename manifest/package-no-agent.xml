@@ -22,6 +22,10 @@
     </types>
     <types>
         <members>*</members>
+        <name>GenAiFunction</name>
+    </types>
+    <types>
+        <members>*</members>
         <name>GenAiPromptTemplate</name>
     </types>
     <types>

@@ -11,8 +11,8 @@ This is a Salesforce SFDX project (`force-app/main/default`, API 66.0, no namesp
 ## Commands
 
 ```bash
-# Deploy everything
-sf project deploy start --source-dir force-app/main/default --target-org <org>
+# Deploy core metadata first (do not deploy aiAuthoringBundles directly on a fresh org; publish agents with sf agent publish)
+sf project deploy start --manifest manifest/package-no-agent.xml --target-org <org>
 
 # Run the core Apex test suite
 sf apex run test --tests Agent_Skill_Catalog_Test,Agent_Skill_Loader_Test,Agent_Skill_PromptComposer_Test,Agent_Skill_LoadAndCompose_Test,Agent_Skill_State_Test,Agent_Skill_Binding_Controller_Test,Agent_Skill_Test_Runner_Test --target-org <org> --result-format human

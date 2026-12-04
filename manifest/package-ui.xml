@@ -20,12 +20,8 @@
         <name>PermissionSet</name>
     </types>
     <types>
-        <members>Admin</members>
-        <name>Profile</name>
-    </types>
-    <types>
         <members>Agent_Skills_Repo__c</members>
         <name>CustomTab</name>
     </types>
-    <version>65.0</version>
+    <version>66.0</version>
 </Package>
