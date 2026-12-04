@@ -2,11 +2,35 @@
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
         <members>*</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>PlatformCachePartition</name>
+    </types>
+    <types>
+        <members>*</members>
         <name>ApexClass</name>
     </types>
     <types>
         <members>*</members>
-        <name>CustomObject</name>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>GenAiPromptTemplate</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>LightningTypeBundle</name>
     </types>
     <types>
         <members>*</members>
@@ -18,19 +42,23 @@
     </types>
     <types>
         <members>*</members>
-        <name>PermissionSet</name>
+        <name>FlexiPage</name>
     </types>
     <types>
         <members>*</members>
         <name>Layout</name>
     </types>
     <types>
-        <members>Admin</members>
-        <name>Profile</name>
+        <members>*</members>
+        <name>QuickAction</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>PermissionSet</name>
     </types>
     <types>
         <members>*</members>
         <name>ContentAsset</name>
     </types>
-    <version>65.0</version>
+    <version>66.0</version>
 </Package>

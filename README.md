@@ -53,11 +53,15 @@ cd Agentforce-Skills
 
 Before publishing any demo agent bundle, replace the placeholder `agent_user@your-org.ext` in `force-app/main/default/aiAuthoringBundles/*/*.agent` (and `force-app/main/default/bots/*/*.bot-meta.xml`) with your org's Agentforce bot user username.
 
-### 2. Deploy Metadata
+### 2. Deploy Core Metadata (2-Step Deploy)
+
+Deploy the framework objects, Apex, Flows, Admin LWC UI, and Permission Sets first (before publishing agent bundles):
 
 ```bash
-sf project deploy start --source-dir force-app/main/default --target-org <your-org-alias>
+sf project deploy start --manifest manifest/package-no-agent.xml --target-org <your-org-alias>
 ```
+
+> **Note:** Do not deploy `aiAuthoringBundles` directly with `sf project deploy start --source-dir force-app/main/default` on a fresh org. Deploy core metadata first using `manifest/package-no-agent.xml`, seed the skills, and then publish agent bundles in Step 6 using `sf agent publish authoring-bundle`.
 
 Targeted manifests are also available in `manifest/` (`package-apex.xml`, `package-deploy-objects.xml`, `package-ui.xml`, `package-no-agent.xml`).
 
@@ -75,7 +79,7 @@ sf apex run test \
 - Assign **`Agent_Skills_Agent_Runtime`** to your **agent bot user** (Setup → Users → bot user → Permission Set Assignments).
 - Assign **`Agent_Skills_Author`** (or `Agent_Skills_Reviewer` / `Agent_Skills_Consumer`) to admins/authors who will use the **Agent Skills 2.0 Admin** app.
 
-> **Tool permissions:** Agent actions run **as the bot user**. `Agent_Skills_Agent_Runtime` grants access to the framework Apex classes plus the objects used by the demo tools (`Case`, `ASR_Product__c`). If you add custom actions that read/write other objects, grant those object/field permissions to the bot user as well.
+> **Tool permissions:** Agent actions run **as the bot user**. `Agent_Skills_Agent_Runtime` grants access to the framework Apex classes, `Agent_Context__c`, `Case`, and `ASR_Customer_Onboarding__c` (used by `SendVerificationEmail`). If you add custom actions that read/write other objects, grant those object/field permissions to the bot user as well.
 
 ### 5. Seed Demo Skills, Bindings, and Routing Tests
 
